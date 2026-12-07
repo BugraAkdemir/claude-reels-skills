@@ -1,42 +1,110 @@
 # claude-reels-skills
 
-Claude Code ile **3D kısa video** (Instagram Reels, TikTok, YouTube Shorts) üretmek için Türkçe skill paketi.
-Remotion 4 + Three.js, TTS seslendirme, kelime zamanına bağlı animasyon.
+Claude Code'a **3D kısa video** (Instagram Reels · TikTok · YouTube Shorts) ürettiren Türkçe skill paketi.
+Önce **senin hesabını analiz eder**, sonra her videoyu senin kanalına göre üretir. Kod bilmen gerekmez; Claude'a
+ne istediğini Türkçe söylemen yeter.
 
-Skill'ler kanalına özel değildir: önce **senin hesabını analiz eder**, kanal profilini (kategoriler, günde kaç video,
-hangi saatler, hangi kurallar) senin verinden çıkarır, sonra her videoyu o profile göre üretir.
+---
 
-| Skill | Ne yapar |
-|---|---|
-| [`hesap-analizi`](hesap-analizi/SKILL.md) | Hesabının istatistiklerini ve videolarını analiz eder (ilk kare, hook, kesim temposu, döküm, paylaşım/erişim), neyin neden tuttuğunu bulur ve `kanal-profili.md` yazar. Her yayından sonra profili günceller |
-| [`reels-uretim`](reels-uretim/SKILL.md) | Fikirden render'a üretim: "kime gönderilir" testi, hook, döngülü son, TTS, 3D sahneler, takip/paylaşım kartları, kontrol kareleri, render, açıklama dosyası |
-| [`reklamsiz-tanitim`](reklamsiz-tanitim/SKILL.md) | Kendi ürününü (oyun, uygulama, site) reklam gibi olmadan tanıtır: gerçek bir bilgi öğretir, ürünü o dersin örneği olarak **gösterir** (üründen gerçek kayıt, telefon/laptop çerçevesi) ve **tek cümleyle adını söyler** |
+## ⚡ Hızlı başlangıç (3 adım)
 
-## Kurulum
+**1. Kur** (bir kez):
 
 ```bash
-# Video projenin içine (ya da tüm projeler için ~/.claude/skills):
-git clone https://github.com/BugraAkdemir/claude-reels-skills.git <video-projen>/.claude/skills
-```
+# Video projenin klasöründe:
+git clone https://github.com/BugraAkdemir/claude-reels-skills.git .claude/skills
 
-Claude Code'u yeniden başlat. Sonra şunu söyle: **"hesabımı analiz et"**. Profil çıkınca: **"yeni video yap"**.
-
-Birlikte çalıştığı dış eklentiler (bu repoya dahil değil):
-
-```bash
+# Birlikte çalıştığı eklentiler:
 claude plugin marketplace add remotion-dev/claude-code-plugin && claude plugin install remotion@remotion
-claude plugin marketplace add anthropics/skills            # skill-creator
 git clone https://github.com/kajisho5/ffmpeg-skill ~/.claude/skills/ffmpeg-skill
 ```
 
-Gereken araçlar (ffmpeg, Node, TTS anahtarı, GPU bayrakları, yt-dlp, Playwright): [CLAUDE.md](CLAUDE.md).
+Sonra Claude Code'u kapatıp aç.
 
-## İçerik
+**2. Hesabını tanıt:** Claude'a yaz:
+
+> hesabımı analiz et
+
+Claude sana birkaç soru sorar ve videolarına bakar. Sonunda kanalına özel bir **`kanal-profili.md`** yazar: hangi
+tür videolar, kaç saniye, günde kaç tane, hangi saatte.
+
+**3. Video iste:**
+
+> yeni video yap
+
+Claude fikri ve senaryoyu sana gösterir. Onaylarsan seslendirir, 3D sahneleri kurar, kontrol eder, render alır ve
+Instagram açıklamasını yazar.
+
+---
+
+## 💬 Ne dersen ne olur
+
+| Şunu yaz | Ne olur |
+|---|---|
+| `hesabımı analiz et` | İstatistiklerin ve videoların incelenir, kanal profilin çıkar |
+| `şu videom neden tutmadı?` | O videonun ilk kareleri, temposu ve dökümü incelenip karşılaştırılır |
+| `bu videoyu analiz et: <link>` | Örnek aldığın bir videonun yapısı çıkarılır (hikâye kopyalanmaz) |
+| `yeni video yap` / `bugün için 3 fikir` | Fikir kartları: video kime gönderilir, neden gönderilir |
+| `senaryoyu onayla, üret` | Seslendirme → sahneler → kontrol kareleri → render |
+| `oyunumu/uygulamamı tanıt ama reklam gibi olmasın` | Gerçek bir bilgi anlatan video + ürününden gerçek görüntü + tek cümle |
+| `dün attığım videonun istatistiğine bak` | Profildeki performans tablosu güncellenir, yeni kural çıkarsa eklenir |
+
+İstersen doğrudan komutla da çağırabilirsin: `/hesap-analizi`, `/reels-uretim`, `/reklamsiz-tanitim`.
+
+---
+
+## 📦 İçindekiler
+
+| Skill | Ne yapar |
+|---|---|
+| [`hesap-analizi`](hesap-analizi/SKILL.md) | Neyin neden tuttuğunu bulur. Bakılanlar: ilk kare, hook, kesim temposu, paylaşım/erişim. Sonucu `kanal-profili.md` olarak yazar ve her yayından sonra günceller |
+| [`reels-uretim`](reels-uretim/SKILL.md) | Fikirden render'a: "kime gönderilir" testi, hook, döngülü son, TTS, 3D karakter sahneleri, takip/paylaşım kartları, açıklama dosyası |
+| [`reklamsiz-tanitim`](reklamsiz-tanitim/SKILL.md) | Kendi ürününü dersin örneği olarak **gösterir** ve **tek cümleyle** adını söyler. Satış cümlesi kurmaz |
+
+---
+
+## 🛠 Gerekenler
+
+- **Remotion projesi** (Node.js 22+). Yoksa: `yeni bir remotion reels projesi kur` de.
+- **ffmpeg** (sistem paketi).
+- **Seslendirme anahtarı**, ör. ElevenLabs. Projede `.env` dosyasına `ELEVENLABS_API_KEY=…` olarak yazılır.
+  Bu anahtar hiçbir yere gönderilmez.
+- İsteğe bağlı:
+  - `yt-dlp`: videolarını indirip analiz etmek için.
+  - `whisper.cpp`: döküm için.
+  - Playwright: ürününden ekran kaydı almak için.
+  - Bir istatistik bağlantısı, ör. vidIQ.
+
+Ayrıntılı liste: [CLAUDE.md](CLAUDE.md).
+
+---
+
+## ❓ Sık sorulanlar
+
+**Benim verilerim bu repoya gider mi?**
+Hayır. Kanal profilin, ürün bilgilerin, istatistiklerin ve API anahtarın kendi projende kalır. Bu repoda sadece
+genel kurallar ve araçlar var.
+
+**Günde kaç video atmalıyım? Hangi saatte?**
+Sabit bir cevap yok. `hesap-analizi` bunu senin verinden çıkarır ve iki hafta sonra yeniden kontrol eder. Örnek
+bir profil: [ornek-profil.md](hesap-analizi/references/ornek-profil.md).
+
+**3D bilmem gerekiyor mu?**
+Hayır. Karakterleri, kamerayı ve sahneleri Claude kurar. Sen kontrol karelerine bakıp beğenip beğenmediğini söylersin.
+
+**Sesleri kim dinler?**
+Sen. Claude sesi duyamaz; özellikle yabancı kelimelerin okunuşunu sana sorar.
+
+**Ürünüm yok, `reklamsiz-tanitim` gerekli mi?**
+Hayır. Sadece kendi oyununu, uygulamanı ya da siteni videoya koymak istersen kullanılır.
+
+---
+
+## 📁 Klasör yapısı
 
 ```
-hesap-analizi/      SKILL.md · scripts/analyze-reel.sh · references/{kanal-profili-sablonu, ornek-profil}.md
+hesap-analizi/      SKILL.md · scripts/analyze-reel.sh · references/ (profil şablonu, örnek profil)
 reels-uretim/       SKILL.md · references/bilesenler.md
-reklamsiz-tanitim/  SKILL.md · scripts/record-web.cjs · assets/ProductClip.tsx · references/{urun-profili-sablonu, ornek-uc-video}.md
+reklamsiz-tanitim/  SKILL.md · scripts/record-web.cjs · assets/ProductClip.tsx · references/ (ürün profili şablonu, örnek)
+CLAUDE.md           Claude için kurulum ve kurallar
 ```
-
-Kişisel veriler (kanal profili, ürün profilleri, istatistikler, API anahtarları) senin projende kalır; bu repoya girmez.
