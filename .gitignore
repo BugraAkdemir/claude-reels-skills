@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.*
+*.key
+
+# Media / outputs (skills carry instructions and scripts, not footage)
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.webm
+
+# skill-creator workspaces and test runs
+*-workspace/
+evals/**/outputs/
+
+# Tooling
+node_modules/
+__pycache__/
+.DS_Store
